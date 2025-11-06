@@ -183,7 +183,7 @@
             }
             
             .preview-overlay h1 {
-                font-size: 16px;
+                fontSize: 16px;
             }
         }
 
@@ -200,6 +200,7 @@
             align-items: center;
             z-index: 1000;
             transition: opacity 0.5s ease;
+            font-size: 24px;
         }
 
         .loading.hidden {
@@ -233,7 +234,7 @@
                 <!-- Stars Controls -->
                 <div class="control-group">
                     <label class="control-label">
-                        Количество звезд
+                        <span>Количество звезд</span>
                         <span class="control-value" id="starsCountValue">150</span>
                     </label>
                     <input type="range" id="starsCount" min="0" max="500" value="150">
@@ -241,7 +242,7 @@
 
                 <div class="control-group">
                     <label class="control-label">
-                        Размер звезд
+                        <span>Размер звезд</span>
                         <span class="control-value" id="starsSizeValue">2</span>
                     </label>
                     <input type="range" id="starsSize" min="1" max="10" value="2" step="0.5">
@@ -249,7 +250,7 @@
 
                 <div class="control-group">
                     <label class="control-label">
-                        Яркость звезд
+                        <span>Яркость звезд</span>
                         <span class="control-value" id="starsBrightnessValue">80%</span>
                     </label>
                     <input type="range" id="starsBrightness" min="10" max="100" value="80">
@@ -257,18 +258,18 @@
 
                 <!-- Nebula Controls -->
                 <div class="control-group">
-                    <label class="control-label">Цвет туманности 1</label>
+                    <label>Цвет туманности 1</label>
                     <input type="color" id="nebulaColor1" value="#4ecdc4">
                 </div>
 
                 <div class="control-group">
-                    <label class="control-label">Цвет туманности 2</label>
+                    <label>Цвет туманности 2</label>
                     <input type="color" id="nebulaColor2" value="#ff6b6b">
                 </div>
 
                 <div class="control-group">
                     <label class="control-label">
-                        Интенсивность туманности
+                        <span>Интенсивность туманности</span>
                         <span class="control-value" id="nebulaIntensityValue">50%</span>
                     </label>
                     <input type="range" id="nebulaIntensity" min="0" max="100" value="50">
@@ -277,7 +278,7 @@
                 <!-- Galaxy Controls -->
                 <div class="control-group">
                     <label class="control-label">
-                        Спиральные рукава
+                        <span>Спиральные рукава</span>
                         <span class="control-value" id="spiralArmsValue">3</span>
                     </label>
                     <input type="range" id="spiralArms" min="1" max="8" value="3">
@@ -285,7 +286,7 @@
 
                 <div class="control-group">
                     <label class="control-label">
-                        Размер галактики
+                        <span>Размер галактики</span>
                         <span class="control-value" id="galaxySizeValue">60%</span>
                     </label>
                     <input type="range" id="galaxySize" min="10" max="100" value="60">
@@ -294,7 +295,7 @@
                 <!-- General Controls -->
                 <div class="control-group">
                     <label class="control-label">
-                        Общая яркость
+                        <span>Общая яркость</span>
                         <span class="control-value" id="overallBrightnessValue">70%</span>
                     </label>
                     <input type="range" id="overallBrightness" min="10" max="100" value="70">
@@ -383,30 +384,57 @@
             return 'en';
         }
 
-        // Установка языка
+        // Установка языка - БЕЗОПАСНАЯ ВЕРСИЯ
         function setLanguage(lang) {
             if (!translations[lang]) return;
             localStorage.setItem('cosmicGenerator_language', lang);
             
             const t = translations[lang];
-            document.querySelector('.preview-overlay h1').textContent = t.title;
-            document.querySelector('.preview-overlay p').textContent = t.subtitle;
-            document.getElementById('loading').innerHTML = `<h2>${t.loading}</h2>`;
             
-            // Обновляем labels
-            document.querySelector('label[for="starsCount"] .control-label').textContent = t.starsCount;
-            document.querySelector('label[for="starsSize"] .control-label').textContent = t.starsSize;
-            document.querySelector('label[for="starsBrightness"] .control-label').textContent = t.starsBrightness;
-            document.querySelector('label[for="nebulaColor1"]').textContent = t.nebulaColor1;
-            document.querySelector('label[for="nebulaColor2"]').textContent = t.nebulaColor2;
-            document.querySelector('label[for="nebulaIntensity"] .control-label').textContent = t.nebulaIntensity;
-            document.querySelector('label[for="spiralArms"] .control-label').textContent = t.spiralArms;
-            document.querySelector('label[for="galaxySize"] .control-label').textContent = t.galaxySize;
-            document.querySelector('label[for="overallBrightness"] .control-label').textContent = t.overallBrightness;
-            
-            document.getElementById('generateRandom').textContent = t.generateRandom;
-            document.getElementById('downloadBtn').textContent = t.download;
-            document.getElementById('resetBtn').textContent = t.reset;
+            // Безопасное обновление элементов
+            try {
+                const titleEl = document.querySelector('.preview-overlay h1');
+                const subtitleEl = document.querySelector('.preview-overlay p');
+                const loadingEl = document.getElementById('loading');
+                
+                if (titleEl) titleEl.textContent = t.title;
+                if (subtitleEl) subtitleEl.textContent = t.subtitle;
+                if (loadingEl) loadingEl.innerHTML = `<h2>${t.loading}</h2>`;
+                
+                // Безопасное обновление остальных элементов
+                setTimeout(() => {
+                    const labels = {
+                        'starsCount': t.starsCount,
+                        'starsSize': t.starsSize,
+                        'starsBrightness': t.starsBrightness,
+                        'nebulaColor1': t.nebulaColor1,
+                        'nebulaColor2': t.nebulaColor2,
+                        'nebulaIntensity': t.nebulaIntensity,
+                        'spiralArms': t.spiralArms,
+                        'galaxySize': t.galaxySize,
+                        'overallBrightness': t.overallBrightness
+                    };
+                    
+                    for (const [id, text] of Object.entries(labels)) {
+                        const label = document.querySelector(`label[for="${id}"]`);
+                        if (label) {
+                            const span = label.querySelector('span');
+                            if (span) span.textContent = text;
+                        }
+                    }
+                    
+                    const generateBtn = document.getElementById('generateRandom');
+                    const downloadBtn = document.getElementById('downloadBtn');
+                    const resetBtn = document.getElementById('resetBtn');
+                    
+                    if (generateBtn) generateBtn.textContent = t.generateRandom;
+                    if (downloadBtn) downloadBtn.textContent = t.download;
+                    if (resetBtn) resetBtn.textContent = t.reset;
+                }, 100);
+                
+            } catch (error) {
+                console.log('Ошибка при установке языка:', error);
+            }
             
             document.documentElement.lang = lang;
         }
@@ -436,19 +464,25 @@
             }
 
             init() {
+                console.log('Инициализация генератора...');
                 this.resizeCanvas();
                 this.setupEventListeners();
                 this.generateBackground();
                 
-                // Скрываем загрузку
+                // Скрываем загрузку через 1.5 секунды
                 setTimeout(() => {
-                    document.getElementById('loading').classList.add('hidden');
-                }, 1000);
+                    const loading = document.getElementById('loading');
+                    if (loading) {
+                        loading.classList.add('hidden');
+                        console.log('Загрузка завершена!');
+                    }
+                }, 1500);
             }
 
             resizeCanvas() {
                 this.canvas.width = this.canvas.offsetWidth;
                 this.canvas.height = this.canvas.offsetHeight;
+                console.log('Canvas размер:', this.canvas.width, 'x', this.canvas.height);
             }
 
             setupEventListeners() {
@@ -457,71 +491,62 @@
                     this.generateBackground();
                 });
 
-                // Sliders
-                document.getElementById('starsCount').addEventListener('input', (e) => {
-                    this.settings.starsCount = parseInt(e.target.value);
-                    document.getElementById('starsCountValue').textContent = e.target.value;
-                    this.generateBackground();
+                // Sliders - безопасная привязка
+                const sliders = [
+                    'starsCount', 'starsSize', 'starsBrightness', 
+                    'nebulaIntensity', 'spiralArms', 'galaxySize', 'overallBrightness'
+                ];
+
+                sliders.forEach(sliderId => {
+                    const slider = document.getElementById(sliderId);
+                    if (slider) {
+                        slider.addEventListener('input', (e) => {
+                            this.handleSliderChange(sliderId, e.target.value);
+                        });
+                    }
                 });
 
-                document.getElementById('starsSize').addEventListener('input', (e) => {
-                    this.settings.starsSize = parseFloat(e.target.value);
-                    document.getElementById('starsSizeValue').textContent = e.target.value;
-                    this.generateBackground();
-                });
-
-                document.getElementById('starsBrightness').addEventListener('input', (e) => {
-                    this.settings.starsBrightness = parseInt(e.target.value);
-                    document.getElementById('starsBrightnessValue').textContent = e.target.value + '%';
-                    this.generateBackground();
-                });
-
-                document.getElementById('nebulaColor1').addEventListener('input', (e) => {
+                // Color pickers
+                const color1 = document.getElementById('nebulaColor1');
+                const color2 = document.getElementById('nebulaColor2');
+                if (color1) color1.addEventListener('input', (e) => {
                     this.settings.nebulaColor1 = e.target.value;
                     this.generateBackground();
                 });
-
-                document.getElementById('nebulaColor2').addEventListener('input', (e) => {
+                if (color2) color2.addEventListener('input', (e) => {
                     this.settings.nebulaColor2 = e.target.value;
                     this.generateBackground();
                 });
 
-                document.getElementById('nebulaIntensity').addEventListener('input', (e) => {
-                    this.settings.nebulaIntensity = parseInt(e.target.value);
-                    document.getElementById('nebulaIntensityValue').textContent = e.target.value + '%';
-                    this.generateBackground();
-                });
-
-                document.getElementById('spiralArms').addEventListener('input', (e) => {
-                    this.settings.spiralArms = parseInt(e.target.value);
-                    document.getElementById('spiralArmsValue').textContent = e.target.value;
-                    this.generateBackground();
-                });
-
-                document.getElementById('galaxySize').addEventListener('input', (e) => {
-                    this.settings.galaxySize = parseInt(e.target.value);
-                    document.getElementById('galaxySizeValue').textContent = e.target.value + '%';
-                    this.generateBackground();
-                });
-
-                document.getElementById('overallBrightness').addEventListener('input', (e) => {
-                    this.settings.overallBrightness = parseInt(e.target.value);
-                    document.getElementById('overallBrightnessValue').textContent = e.target.value + '%';
-                    this.generateBackground();
-                });
-
                 // Buttons
-                document.getElementById('generateRandom').addEventListener('click', () => {
-                    this.generateRandomSettings();
-                });
+                const randomBtn = document.getElementById('generateRandom');
+                const downloadBtn = document.getElementById('downloadBtn');
+                const resetBtn = document.getElementById('resetBtn');
 
-                document.getElementById('downloadBtn').addEventListener('click', () => {
-                    this.downloadBackground();
-                });
+                if (randomBtn) randomBtn.addEventListener('click', () => this.generateRandomSettings());
+                if (downloadBtn) downloadBtn.addEventListener('click', () => this.downloadBackground());
+                if (resetBtn) resetBtn.addEventListener('click', () => this.resetSettings());
 
-                document.getElementById('resetBtn').addEventListener('click', () => {
-                    this.resetSettings();
-                });
+                console.log('Обработчики событий установлены');
+            }
+
+            handleSliderChange(sliderId, value) {
+                const numericValue = sliderId === 'starsSize' ? parseFloat(value) : parseInt(value);
+                this.settings[sliderId] = numericValue;
+                
+                // Обновляем значение в интерфейсе
+                const valueElement = document.getElementById(sliderId + 'Value');
+                if (valueElement) {
+                    if (sliderId === 'starsSize') {
+                        valueElement.textContent = parseFloat(value).toFixed(1);
+                    } else if (['starsBrightness', 'nebulaIntensity', 'galaxySize', 'overallBrightness'].includes(sliderId)) {
+                        valueElement.textContent = value + '%';
+                    } else {
+                        valueElement.textContent = value;
+                    }
+                }
+                
+                this.generateBackground();
             }
 
             generateBackground() {
@@ -603,18 +628,15 @@
                 const width = this.canvas.width;
                 const height = this.canvas.height;
                 
-                // Создаем звезды с использованием хэша для постоянства
-                const seed = this.getSettingsSeed();
                 for (let i = 0; i < this.settings.starsCount; i++) {
-                    const starSeed = (seed + i) * 12345;
-                    const x = this.hash(starSeed) * width;
-                    const y = this.hash(starSeed * 2) * height;
-                    const size = (this.hash(starSeed * 3) * this.settings.starsSize) + 0.5;
-                    const brightness = this.hash(starSeed * 4) * this.settings.starsBrightness;
+                    const x = Math.random() * width;
+                    const y = Math.random() * height;
+                    const size = (Math.random() * this.settings.starsSize) + 0.5;
+                    const brightness = Math.random() * this.settings.starsBrightness;
                     
                     ctx.save();
                     ctx.globalAlpha = brightness / 100 * (this.settings.overallBrightness / 100);
-                    ctx.fillStyle = `hsl(${this.hash(starSeed * 5) * 60 + 200}, 100%, ${80 + this.hash(starSeed * 6) * 20}%)`;
+                    ctx.fillStyle = `hsl(${Math.random() * 60 + 200}, 100%, ${80 + Math.random() * 20}%)`;
                     
                     // Свечение
                     ctx.shadowBlur = size * 3;
@@ -625,20 +647,6 @@
                     ctx.fill();
                     ctx.restore();
                 }
-            }
-
-            // Вспомогательные функции для детерминированных случайных значений
-            hash(n) {
-                return ((n * 12345) % 1000000) / 1000000;
-            }
-
-            getSettingsSeed() {
-                return Object.values(this.settings).reduce((acc, val) => {
-                    if (typeof val === 'string') {
-                        return acc + val.split('').reduce((sum, char) => sum + char.charCodeAt(0), 0);
-                    }
-                    return acc + val;
-                }, 0);
             }
 
             generateRandomSettings() {
@@ -664,23 +672,28 @@
             }
 
             updateUI() {
-                document.getElementById('starsCount').value = this.settings.starsCount;
-                document.getElementById('starsSize').value = this.settings.starsSize;
-                document.getElementById('starsBrightness').value = this.settings.starsBrightness;
-                document.getElementById('nebulaColor1').value = this.settings.nebulaColor1;
-                document.getElementById('nebulaColor2').value = this.settings.nebulaColor2;
-                document.getElementById('nebulaIntensity').value = this.settings.nebulaIntensity;
-                document.getElementById('spiralArms').value = this.settings.spiralArms;
-                document.getElementById('galaxySize').value = this.settings.galaxySize;
-                document.getElementById('overallBrightness').value = this.settings.overallBrightness;
+                // Безопасное обновление UI
+                try {
+                    document.getElementById('starsCount').value = this.settings.starsCount;
+                    document.getElementById('starsSize').value = this.settings.starsSize;
+                    document.getElementById('starsBrightness').value = this.settings.starsBrightness;
+                    document.getElementById('nebulaColor1').value = this.settings.nebulaColor1;
+                    document.getElementById('nebulaColor2').value = this.settings.nebulaColor2;
+                    document.getElementById('nebulaIntensity').value = this.settings.nebulaIntensity;
+                    document.getElementById('spiralArms').value = this.settings.spiralArms;
+                    document.getElementById('galaxySize').value = this.settings.galaxySize;
+                    document.getElementById('overallBrightness').value = this.settings.overallBrightness;
 
-                document.getElementById('starsCountValue').textContent = this.settings.starsCount;
-                document.getElementById('starsSizeValue').textContent = this.settings.starsSize.toFixed(1);
-                document.getElementById('starsBrightnessValue').textContent = this.settings.starsBrightness + '%';
-                document.getElementById('nebulaIntensityValue').textContent = this.settings.nebulaIntensity + '%';
-                document.getElementById('spiralArmsValue').textContent = this.settings.spiralArms;
-                document.getElementById('galaxySizeValue').textContent = this.settings.galaxySize + '%';
-                document.getElementById('overallBrightnessValue').textContent = this.settings.overallBrightness + '%';
+                    document.getElementById('starsCountValue').textContent = this.settings.starsCount;
+                    document.getElementById('starsSizeValue').textContent = this.settings.starsSize.toFixed(1);
+                    document.getElementById('starsBrightnessValue').textContent = this.settings.starsBrightness + '%';
+                    document.getElementById('nebulaIntensityValue').textContent = this.settings.nebulaIntensity + '%';
+                    document.getElementById('spiralArmsValue').textContent = this.settings.spiralArms;
+                    document.getElementById('galaxySizeValue').textContent = this.settings.galaxySize + '%';
+                    document.getElementById('overallBrightnessValue').textContent = this.settings.overallBrightness + '%';
+                } catch (error) {
+                    console.log('Ошибка при обновлении UI:', error);
+                }
             }
 
             resetSettings() {
@@ -690,55 +703,45 @@
             }
 
             downloadBackground() {
-                // Создаем canvas высокого разрешения для скачивания
-                const downloadCanvas = document.createElement('canvas');
-                downloadCanvas.width = 1920;
-                downloadCanvas.height = 1080;
-                const downloadCtx = downloadCanvas.getContext('2d');
-                
-                // Сохраняем текущие настройки
-                const tempSettings = {...this.settings};
-                
-                // Временно увеличиваем настройки для HD качества
-                this.settings.starsCount = Math.floor(tempSettings.starsCount * 2);
-                this.settings.starsSize = tempSettings.starsSize * 1.5;
-                
-                // Устанавливаем размеры для рендера
-                const tempWidth = this.canvas.width;
-                const tempHeight = this.canvas.height;
-                this.canvas.width = downloadCanvas.width;
-                this.canvas.height = downloadCanvas.height;
-                
-                // Генерируем фон в высоком разрешении
-                this.generateBackground();
-                
-                // Копируем на download canvas
-                downloadCtx.drawImage(this.canvas, 0, 0);
-                
-                // Восстанавливаем оригинальные настройки и размеры
-                this.settings = tempSettings;
-                this.canvas.width = tempWidth;
-                this.canvas.height = tempHeight;
-                this.generateBackground();
-                
-                // Создаем ссылку для скачивания
-                const link = document.getElementById('downloadLink');
-                link.href = downloadCanvas.toDataURL('image/png');
-                link.download = `cosmic-background-${Date.now()}.png`;
-                link.click();
+                try {
+                    const link = document.getElementById('downloadLink');
+                    link.href = this.canvas.toDataURL('image/png');
+                    link.download = `cosmic-background-${Date.now()}.png`;
+                    link.click();
+                } catch (error) {
+                    console.log('Ошибка при скачивании:', error);
+                    alert('Ошибка при создании изображения. Попробуйте еще раз.');
+                }
             }
         }
 
-        // Инициализация при загрузке
+        // Инициализация при загрузке - БЕЗОПАСНАЯ
         window.addEventListener('load', () => {
-            const userLanguage = detectLanguage();
-            setLanguage(userLanguage);
+            console.log('DOM загружен, запуск инициализации...');
             
-            new CosmicBackgroundGenerator();
+            try {
+                const userLanguage = detectLanguage();
+                setLanguage(userLanguage);
+                
+                new CosmicBackgroundGenerator();
+            } catch (error) {
+                console.error('Критическая ошибка при инициализации:', error);
+                // Показываем ошибку пользователю
+                const loading = document.getElementById('loading');
+                if (loading) {
+                    loading.innerHTML = '<h2>Ошибка загрузки. Пожалуйста, обновите страницу.</h2>';
+                }
+            }
         });
 
-        // Для отладки
-        window.setCosmicLanguage = setLanguage;
+        // Резервное скрытие загрузки через 5 секунд на всякий случай
+        setTimeout(() => {
+            const loading = document.getElementById('loading');
+            if (loading && !loading.classList.contains('hidden')) {
+                loading.classList.add('hidden');
+                console.log('Резервное скрытие загрузки');
+            }
+        }, 5000);
     </script>
 </body>
 </html>
