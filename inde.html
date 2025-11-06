@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cosmic Background Generator | Генератор Космического Фона</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a1a;
+            color: #fff;
+            font-family: 'Arial', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Preview Section */
+        .preview-section {
+            flex: 1;
+            position: relative;
+            background: #000;
+            overflow: hidden;
+        }
+
+        #previewCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .preview-overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #333;
+            backdrop-filter: blur(10px);
+        }
+
+        .preview-overlay h1 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Controls Section */
+        .controls-section {
+            background: rgba(20, 20, 40, 0.95);
+            padding: 20px;
+            border-top: 2px solid #333;
+            backdrop-filter: blur(10px);
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            font-size: 14px;
+            color: #ccc;
+        }
+
+        .control-value {
+            color: #4ecdc4;
+            font-weight: bold;
+            margin-left: auto;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: #333;
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #4ecdc4;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        input[type="color"] {
+            width: 100%;
+            height: 40px;
+            border: 2px solid #333;
+            border-radius: 8px;
+            background: #1a1a2a;
+            cursor: pointer;
+        }
+
+        /* Buttons */
+        .buttons-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(45deg, #4ecdc4, #45b7d1);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.3);
+        }
+
+        button.secondary {
+            background: linear-gradient(45deg, #ff6b6b, #ff9ff3);
+        }
+
+        button.tertiary {
+            background: linear-gradient(45deg, #feca57, #ff9ff3);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .preview-section {
+                height: 50vh;
+            }
+            
+            .controls-section {
+                padding: 15px;
+            }
+            
+            .controls-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .preview-overlay {
+                top: 10px;
+                left: 10px;
+                right: 10px;
+                padding: 10px;
+            }
+            
+            .preview-overlay h1 {
+                font-size: 16px;
+            }
+        }
+
+        /* Loading */
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a0a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease;
+        }
+
+        .loading.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .download-link {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="loading" id="loading">
+        <h2>Загрузка космоса... 🌌</h2>
+    </div>
+
+    <div class="container">
+        <!-- Preview Section -->
+        <section class="preview-section">
+            <canvas id="previewCanvas"></canvas>
+            <div class="preview-overlay">
+                <h1>Генератор Космического Фона</h1>
+                <p>Настройте параметры и скачайте свой уникальный космический фон</p>
+            </div>
+        </section>
+
+        <!-- Controls Section -->
+        <section class="controls-section">
+            <div class="controls-grid">
+                <!-- Stars Controls -->
+                <div class="control-group">
+                    <label class="control-label">
+                        Количество звезд
+                        <span class="control-value" id="starsCountValue">150</span>
+                    </label>
+                    <input type="range" id="starsCount" min="0" max="500" value="150">
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">
+                        Размер звезд
+                        <span class="control-value" id="starsSizeValue">2</span>
+                    </label>
+                    <input type="range" id="starsSize" min="1" max="10" value="2" step="0.5">
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">
+                        Яркость звезд
+                        <span class="control-value" id="starsBrightnessValue">80%</span>
+                    </label>
+                    <input type="range" id="starsBrightness" min="10" max="100" value="80">
+                </div>
+
+                <!-- Nebula Controls -->
+                <div class="control-group">
+                    <label class="control-label">Цвет туманности 1</label>
+                    <input type="color" id="nebulaColor1" value="#4ecdc4">
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">Цвет туманности 2</label>
+                    <input type="color" id="nebulaColor2" value="#ff6b6b">
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">
+                        Интенсивность туманности
+                        <span class="control-value" id="nebulaIntensityValue">50%</span>
+                    </label>
+                    <input type="range" id="nebulaIntensity" min="0" max="100" value="50">
+                </div>
+
+                <!-- Galaxy Controls -->
+                <div class="control-group">
+                    <label class="control-label">
+                        Спиральные рукава
+                        <span class="control-value" id="spiralArmsValue">3</span>
+                    </label>
+                    <input type="range" id="spiralArms" min="1" max="8" value="3">
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">
+                        Размер галактики
+                        <span class="control-value" id="galaxySizeValue">60%</span>
+                    </label>
+                    <input type="range" id="galaxySize" min="10" max="100" value="60">
+                </div>
+
+                <!-- General Controls -->
+                <div class="control-group">
+                    <label class="control-label">
+                        Общая яркость
+                        <span class="control-value" id="overallBrightnessValue">70%</span>
+                    </label>
+                    <input type="range" id="overallBrightness" min="10" max="100" value="70">
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="control-group buttons-group">
+                    <button id="generateRandom">🎲 Случайный фон</button>
+                    <button id="downloadBtn" class="secondary">📥 Скачать фон</button>
+                    <button id="resetBtn" class="tertiary">🔄 Сбросить</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <a id="downloadLink" class="download-link"></a>
+
+    <script>
+        // Многоязычные тексты
+        const translations = {
+            ru: {
+                title: "Генератор Космического Фона",
+                subtitle: "Настройте параметры и скачайте свой уникальный космический фон",
+                loading: "Загрузка космоса... 🌌",
+                starsCount: "Количество звезд",
+                starsSize: "Размер звезд",
+                starsBrightness: "Яркость звезд",
+                nebulaColor1: "Цвет туманности 1",
+                nebulaColor2: "Цвет туманности 2",
+                nebulaIntensity: "Интенсивность туманности",
+                spiralArms: "Спиральные рукава",
+                galaxySize: "Размер галактики",
+                overallBrightness: "Общая яркость",
+                generateRandom: "🎲 Случайный фон",
+                download: "📥 Скачать фон",
+                reset: "🔄 Сбросить"
+            },
+            en: {
+                title: "Cosmic Background Generator",
+                subtitle: "Adjust parameters and download your unique cosmic background",
+                loading: "Loading cosmos... 🌌",
+                starsCount: "Stars Count",
+                starsSize: "Stars Size",
+                starsBrightness: "Stars Brightness",
+                nebulaColor1: "Nebula Color 1",
+                nebulaColor2: "Nebula Color 2",
+                nebulaIntensity: "Nebula Intensity",
+                spiralArms: "Spiral Arms",
+                galaxySize: "Galaxy Size",
+                overallBrightness: "Overall Brightness",
+                generateRandom: "🎲 Random Background",
+                download: "📥 Download Background",
+                reset: "🔄 Reset"
+            },
+            fr: {
+                title: "Générateur d'Arrière-plan Cosmique",
+                subtitle: "Ajustez les paramètres et téléchargez votre fond cosmique unique",
+                loading: "Chargement du cosmos... 🌌",
+                starsCount: "Nombre d'étoiles",
+                starsSize: "Taille des étoiles",
+                starsBrightness: "Luminosité des étoiles",
+                nebulaColor1: "Couleur nébuleuse 1",
+                nebulaColor2: "Couleur nébuleuse 2",
+                nebulaIntensity: "Intensité nébuleuse",
+                spiralArms: "Bras spiraux",
+                galaxySize: "Taille de la galaxie",
+                overallBrightness: "Luminosité générale",
+                generateRandom: "🎲 Fond Aléatoire",
+                download: "📥 Télécharger",
+                reset: "🔄 Réinitialiser"
+            }
+        };
+
+        // Определение языка
+        function detectLanguage() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlLang = urlParams.get('lang');
+            if (urlLang && translations[urlLang]) return urlLang;
+
+            const savedLang = localStorage.getItem('cosmicGenerator_language');
+            if (savedLang && translations[savedLang]) return savedLang;
+
+            const browserLang = navigator.language || navigator.userLanguage;
+            if (browserLang.startsWith('ru')) return 'ru';
+            if (browserLang.startsWith('fr')) return 'fr';
+            return 'en';
+        }
+
+        // Установка языка
+        function setLanguage(lang) {
+            if (!translations[lang]) return;
+            localStorage.setItem('cosmicGenerator_language', lang);
+            
+            const t = translations[lang];
+            document.querySelector('.preview-overlay h1').textContent = t.title;
+            document.querySelector('.preview-overlay p').textContent = t.subtitle;
+            document.getElementById('loading').innerHTML = `<h2>${t.loading}</h2>`;
+            
+            // Обновляем labels
+            document.querySelector('label[for="starsCount"] .control-label').textContent = t.starsCount;
+            document.querySelector('label[for="starsSize"] .control-label').textContent = t.starsSize;
+            document.querySelector('label[for="starsBrightness"] .control-label').textContent = t.starsBrightness;
+            document.querySelector('label[for="nebulaColor1"]').textContent = t.nebulaColor1;
+            document.querySelector('label[for="nebulaColor2"]').textContent = t.nebulaColor2;
+            document.querySelector('label[for="nebulaIntensity"] .control-label').textContent = t.nebulaIntensity;
+            document.querySelector('label[for="spiralArms"] .control-label').textContent = t.spiralArms;
+            document.querySelector('label[for="galaxySize"] .control-label').textContent = t.galaxySize;
+            document.querySelector('label[for="overallBrightness"] .control-label').textContent = t.overallBrightness;
+            
+            document.getElementById('generateRandom').textContent = t.generateRandom;
+            document.getElementById('downloadBtn').textContent = t.download;
+            document.getElementById('resetBtn').textContent = t.reset;
+            
+            document.documentElement.lang = lang;
+        }
+
+        // Основной класс генератора
+        class CosmicBackgroundGenerator {
+            constructor() {
+                this.canvas = document.getElementById('previewCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.settings = this.getDefaultSettings();
+                
+                this.init();
+            }
+
+            getDefaultSettings() {
+                return {
+                    starsCount: 150,
+                    starsSize: 2,
+                    starsBrightness: 80,
+                    nebulaColor1: '#4ecdc4',
+                    nebulaColor2: '#ff6b6b',
+                    nebulaIntensity: 50,
+                    spiralArms: 3,
+                    galaxySize: 60,
+                    overallBrightness: 70
+                };
+            }
+
+            init() {
+                this.resizeCanvas();
+                this.setupEventListeners();
+                this.generateBackground();
+                
+                // Скрываем загрузку
+                setTimeout(() => {
+                    document.getElementById('loading').classList.add('hidden');
+                }, 1000);
+            }
+
+            resizeCanvas() {
+                this.canvas.width = this.canvas.offsetWidth;
+                this.canvas.height = this.canvas.offsetHeight;
+            }
+
+            setupEventListeners() {
+                window.addEventListener('resize', () => {
+                    this.resizeCanvas();
+                    this.generateBackground();
+                });
+
+                // Sliders
+                document.getElementById('starsCount').addEventListener('input', (e) => {
+                    this.settings.starsCount = parseInt(e.target.value);
+                    document.getElementById('starsCountValue').textContent = e.target.value;
+                    this.generateBackground();
+                });
+
+                document.getElementById('starsSize').addEventListener('input', (e) => {
+                    this.settings.starsSize = parseFloat(e.target.value);
+                    document.getElementById('starsSizeValue').textContent = e.target.value;
+                    this.generateBackground();
+                });
+
+                document.getElementById('starsBrightness').addEventListener('input', (e) => {
+                    this.settings.starsBrightness = parseInt(e.target.value);
+                    document.getElementById('starsBrightnessValue').textContent = e.target.value + '%';
+                    this.generateBackground();
+                });
+
+                document.getElementById('nebulaColor1').addEventListener('input', (e) => {
+                    this.settings.nebulaColor1 = e.target.value;
+                    this.generateBackground();
+                });
+
+                document.getElementById('nebulaColor2').addEventListener('input', (e) => {
+                    this.settings.nebulaColor2 = e.target.value;
+                    this.generateBackground();
+                });
+
+                document.getElementById('nebulaIntensity').addEventListener('input', (e) => {
+                    this.settings.nebulaIntensity = parseInt(e.target.value);
+                    document.getElementById('nebulaIntensityValue').textContent = e.target.value + '%';
+                    this.generateBackground();
+                });
+
+                document.getElementById('spiralArms').addEventListener('input', (e) => {
+                    this.settings.spiralArms = parseInt(e.target.value);
+                    document.getElementById('spiralArmsValue').textContent = e.target.value;
+                    this.generateBackground();
+                });
+
+                document.getElementById('galaxySize').addEventListener('input', (e) => {
+                    this.settings.galaxySize = parseInt(e.target.value);
+                    document.getElementById('galaxySizeValue').textContent = e.target.value + '%';
+                    this.generateBackground();
+                });
+
+                document.getElementById('overallBrightness').addEventListener('input', (e) => {
+                    this.settings.overallBrightness = parseInt(e.target.value);
+                    document.getElementById('overallBrightnessValue').textContent = e.target.value + '%';
+                    this.generateBackground();
+                });
+
+                // Buttons
+                document.getElementById('generateRandom').addEventListener('click', () => {
+                    this.generateRandomSettings();
+                });
+
+                document.getElementById('downloadBtn').addEventListener('click', () => {
+                    this.downloadBackground();
+                });
+
+                document.getElementById('resetBtn').addEventListener('click', () => {
+                    this.resetSettings();
+                });
+            }
+
+            generateBackground() {
+                const ctx = this.ctx;
+                const width = this.canvas.width;
+                const height = this.canvas.height;
+                
+                // Очистка canvas
+                ctx.fillStyle = '#000';
+                ctx.fillRect(0, 0, width, height);
+                
+                // Рисуем туманность
+                this.drawNebula();
+                
+                // Рисуем галактику
+                this.drawGalaxy();
+                
+                // Рисуем звезды
+                this.drawStars();
+            }
+
+            drawNebula() {
+                if (this.settings.nebulaIntensity === 0) return;
+                
+                const ctx = this.ctx;
+                const width = this.canvas.width;
+                const height = this.canvas.height;
+                
+                const gradient = ctx.createRadialGradient(
+                    width * 0.3, height * 0.3, 0,
+                    width * 0.7, height * 0.7, Math.max(width, height) * 0.8
+                );
+                
+                gradient.addColorStop(0, this.settings.nebulaColor1 + '80');
+                gradient.addColorStop(0.5, this.settings.nebulaColor2 + '40');
+                gradient.addColorStop(1, 'transparent');
+                
+                ctx.globalAlpha = this.settings.nebulaIntensity / 100;
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, width, height);
+                ctx.globalAlpha = 1;
+            }
+
+            drawGalaxy() {
+                const ctx = this.ctx;
+                const width = this.canvas.width;
+                const height = this.canvas.height;
+                const centerX = width / 2;
+                const centerY = height / 2;
+                const maxRadius = Math.min(width, height) * this.settings.galaxySize / 200;
+                
+                for (let arm = 0; arm < this.settings.spiralArms; arm++) {
+                    const angleOffset = (arm / this.settings.spiralArms) * Math.PI * 2;
+                    
+                    for (let i = 0; i < 100; i++) {
+                        const progress = i / 100;
+                        const angle = angleOffset + progress * Math.PI * 4;
+                        const radius = progress * maxRadius;
+                        
+                        const x = centerX + Math.cos(angle) * radius;
+                        const y = centerY + Math.sin(angle) * radius;
+                        
+                        const size = (1 - progress) * 3 * this.settings.overallBrightness / 100;
+                        const brightness = (1 - progress) * this.settings.overallBrightness;
+                        
+                        ctx.save();
+                        ctx.globalAlpha = brightness / 100;
+                        ctx.fillStyle = `hsl(${240 + arm * 60}, 70%, ${70 + progress * 30}%)`;
+                        ctx.beginPath();
+                        ctx.arc(x, y, size, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                }
+            }
+
+            drawStars() {
+                const ctx = this.ctx;
+                const width = this.canvas.width;
+                const height = this.canvas.height;
+                
+                // Создаем звезды с использованием хэша для постоянства
+                const seed = this.getSettingsSeed();
+                for (let i = 0; i < this.settings.starsCount; i++) {
+                    const starSeed = (seed + i) * 12345;
+                    const x = this.hash(starSeed) * width;
+                    const y = this.hash(starSeed * 2) * height;
+                    const size = (this.hash(starSeed * 3) * this.settings.starsSize) + 0.5;
+                    const brightness = this.hash(starSeed * 4) * this.settings.starsBrightness;
+                    
+                    ctx.save();
+                    ctx.globalAlpha = brightness / 100 * (this.settings.overallBrightness / 100);
+                    ctx.fillStyle = `hsl(${this.hash(starSeed * 5) * 60 + 200}, 100%, ${80 + this.hash(starSeed * 6) * 20}%)`;
+                    
+                    // Свечение
+                    ctx.shadowBlur = size * 3;
+                    ctx.shadowColor = ctx.fillStyle;
+                    
+                    ctx.beginPath();
+                    ctx.arc(x, y, size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            // Вспомогательные функции для детерминированных случайных значений
+            hash(n) {
+                return ((n * 12345) % 1000000) / 1000000;
+            }
+
+            getSettingsSeed() {
+                return Object.values(this.settings).reduce((acc, val) => {
+                    if (typeof val === 'string') {
+                        return acc + val.split('').reduce((sum, char) => sum + char.charCodeAt(0), 0);
+                    }
+                    return acc + val;
+                }, 0);
+            }
+
+            generateRandomSettings() {
+                this.settings = {
+                    starsCount: Math.floor(Math.random() * 400) + 50,
+                    starsSize: Math.random() * 4 + 1,
+                    starsBrightness: Math.floor(Math.random() * 70) + 30,
+                    nebulaColor1: this.getRandomColor(),
+                    nebulaColor2: this.getRandomColor(),
+                    nebulaIntensity: Math.floor(Math.random() * 80) + 10,
+                    spiralArms: Math.floor(Math.random() * 6) + 2,
+                    galaxySize: Math.floor(Math.random() * 60) + 30,
+                    overallBrightness: Math.floor(Math.random() * 60) + 40
+                };
+
+                this.updateUI();
+                this.generateBackground();
+            }
+
+            getRandomColor() {
+                const colors = ['#4ecdc4', '#ff6b6b', '#45b7d1', '#96ceb4', '#feca57', '#ff9ff3', '#54a0ff', '#5f27cd'];
+                return colors[Math.floor(Math.random() * colors.length)];
+            }
+
+            updateUI() {
+                document.getElementById('starsCount').value = this.settings.starsCount;
+                document.getElementById('starsSize').value = this.settings.starsSize;
+                document.getElementById('starsBrightness').value = this.settings.starsBrightness;
+                document.getElementById('nebulaColor1').value = this.settings.nebulaColor1;
+                document.getElementById('nebulaColor2').value = this.settings.nebulaColor2;
+                document.getElementById('nebulaIntensity').value = this.settings.nebulaIntensity;
+                document.getElementById('spiralArms').value = this.settings.spiralArms;
+                document.getElementById('galaxySize').value = this.settings.galaxySize;
+                document.getElementById('overallBrightness').value = this.settings.overallBrightness;
+
+                document.getElementById('starsCountValue').textContent = this.settings.starsCount;
+                document.getElementById('starsSizeValue').textContent = this.settings.starsSize.toFixed(1);
+                document.getElementById('starsBrightnessValue').textContent = this.settings.starsBrightness + '%';
+                document.getElementById('nebulaIntensityValue').textContent = this.settings.nebulaIntensity + '%';
+                document.getElementById('spiralArmsValue').textContent = this.settings.spiralArms;
+                document.getElementById('galaxySizeValue').textContent = this.settings.galaxySize + '%';
+                document.getElementById('overallBrightnessValue').textContent = this.settings.overallBrightness + '%';
+            }
+
+            resetSettings() {
+                this.settings = this.getDefaultSettings();
+                this.updateUI();
+                this.generateBackground();
+            }
+
+            downloadBackground() {
+                // Создаем canvas высокого разрешения для скачивания
+                const downloadCanvas = document.createElement('canvas');
+                downloadCanvas.width = 1920;
+                downloadCanvas.height = 1080;
+                const downloadCtx = downloadCanvas.getContext('2d');
+                
+                // Сохраняем текущие настройки
+                const tempSettings = {...this.settings};
+                
+                // Временно увеличиваем настройки для HD качества
+                this.settings.starsCount = Math.floor(tempSettings.starsCount * 2);
+                this.settings.starsSize = tempSettings.starsSize * 1.5;
+                
+                // Устанавливаем размеры для рендера
+                const tempWidth = this.canvas.width;
+                const tempHeight = this.canvas.height;
+                this.canvas.width = downloadCanvas.width;
+                this.canvas.height = downloadCanvas.height;
+                
+                // Генерируем фон в высоком разрешении
+                this.generateBackground();
+                
+                // Копируем на download canvas
+                downloadCtx.drawImage(this.canvas, 0, 0);
+                
+                // Восстанавливаем оригинальные настройки и размеры
+                this.settings = tempSettings;
+                this.canvas.width = tempWidth;
+                this.canvas.height = tempHeight;
+                this.generateBackground();
+                
+                // Создаем ссылку для скачивания
+                const link = document.getElementById('downloadLink');
+                link.href = downloadCanvas.toDataURL('image/png');
+                link.download = `cosmic-background-${Date.now()}.png`;
+                link.click();
+            }
+        }
+
+        // Инициализация при загрузке
+        window.addEventListener('load', () => {
+            const userLanguage = detectLanguage();
+            setLanguage(userLanguage);
+            
+            new CosmicBackgroundGenerator();
+        });
+
+        // Для отладки
+        window.setCosmicLanguage = setLanguage;
+    </script>
+</body>
+</html>
